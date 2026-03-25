@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import ProtectedRoute from "@/components/protectedRoute";
+import { toast } from "react-toastify";
 
 const BookSchema = Yup.object({
   title: Yup.string().required("Title is required"),
@@ -27,7 +28,7 @@ function EditBookPage() {
   }, []);
 
   const fetchBook = async () => {
-    const res = await getBooks();
+    const res = await getBooks({});
     const found = res.data.data.find((b: any) => b.id === id);
 
     if (found) {
@@ -70,12 +71,17 @@ function EditBookPage() {
               }
 
               await updateBook(id as string, formData);
-
+              toast.success("Book updated successfully");
               router.push("/admin/dashboard");
-            } catch (err) {
-              alert("Update failed");
-            } finally {
-              setSubmitting(false);
+              // } catch (err) {
+              //   alert("Update failed");
+              // } finally {
+              //   setSubmitting(false);
+              // }
+            } catch (err: any) {
+              const message = err.response?.data?.message || "Update failed";
+              // alert(message);
+              toast.error(message);
             }
           }}
         >

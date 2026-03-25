@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getBooks } from "@/services/bookService";
+// import { getBooks } from "@/services/bookService";
 import BookCard from "@/components/BookCard";
+import { getBooks } from "@/services/bookService";
 
 export default function Home() {
   const [books, setBooks] = useState<any[]>([]);
@@ -15,7 +16,7 @@ export default function Home() {
   const fetchBooks = async () => {
     try {
       setLoading(true);
-      const res = await getBooks();
+      const res = await getBooks({});
       setBooks(res.data.data);
     } catch (err) {
       console.error(err);

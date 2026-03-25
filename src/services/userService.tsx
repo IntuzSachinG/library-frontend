@@ -1,6 +1,9 @@
 import API from "@/utils/api";
 
-export const getUsers = () => API.get("/users/admin/check-user-related-info");
+// export const getUsers = () => API.get("/users/admin/check-user-related-info");
+
+export const getUsers = (params: any) =>
+API.get("/users/admin/check-user-related-info", { params });
 
 export const getUserWithBooks = (id: string) => API.get(`/users/${id}`);
 

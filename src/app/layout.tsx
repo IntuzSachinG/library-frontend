@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { ToastContainer } from "react-toastify";
 
 export default function RootLayout({
   children,
@@ -15,6 +16,7 @@ export default function RootLayout({
         <AuthProvider>
           <Navbar />
           {children}
+           <ToastContainer position="top-right" autoClose={3000} />
           <Footer />
         </AuthProvider>
       </body>

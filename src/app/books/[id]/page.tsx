@@ -6,6 +6,7 @@ import { getBookById, deleteBook } from "@/services/bookService";
 import { issueBook } from "@/services/issueService";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
+import { toast } from "react-toastify";
 
 export default function BookDetailPage() {
   const { id } = useParams();
@@ -32,10 +33,13 @@ export default function BookDetailPage() {
     try {
       setLoading(true);
       await issueBook(id as string);
-      alert("Book issued successfully");
+      toast.success("Book issued successfully");
+      // alert("Book issued successfully");
       fetchBook();
     } catch (err: any) {
-      alert(err.response?.data?.message);
+      // alert(err.response?.data?.message);
+      const message = err.response?.data?.message;
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -46,9 +50,12 @@ export default function BookDetailPage() {
 
     try {
       await deleteBook(id as string);
+      toast.success("Book Delete Successfully");
       router.push("/");
     } catch (err: any) {
-      alert(err.response?.data?.message);
+      // alert(err.response?.data?.message);
+      const message = err.response?.data?.message;
+      toast.error(message);
     }
   };
 
@@ -67,7 +74,7 @@ export default function BookDetailPage() {
       <div className="mt-4 flex gap-4 items-center">
         <span className="text-sm">Quantity: {book.quantity}</span>
 
-        <span
+        {/* <span
           className={`px-2 py-1 rounded text-xs ${
             book.quantity > 0
               ? "bg-green-100 text-green-700"
@@ -75,6 +82,16 @@ export default function BookDetailPage() {
           }`}
         >
           {book.quantity > 0 ? "Available" : "Not Available"}
+        </span> */}
+
+        <span
+          className={`px-2 py-1 rounded-full text-xs ${
+            book.status === "available"
+              ? "bg-green-100 text-green-700"
+              : "bg-red-100 text-red-600"
+          }`}
+        >
+          {book.status}
         </span>
       </div>
 
@@ -111,6 +128,7 @@ export default function BookDetailPage() {
           </button>
         </div>
       )}
+      
     </div>
   );
 }

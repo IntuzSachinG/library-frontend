@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
+import { toast } from "react-toastify";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -11,6 +12,7 @@ export default function Navbar() {
   const handleLogout = async () => {
     try {
       await logout();
+      toast.success("Logout Successfull");
       router.push("/login");
     } catch (err) {
       console.error("Logout failed");
@@ -55,7 +57,7 @@ export default function Navbar() {
             {user.role === "student" && (
               <>
                 <Link href="/user/dashboard">Dashboard</Link>
-                <Link href="/">Books</Link>
+                <Link href="/book">Books</Link>
                 <Link href="/profile">Profile</Link>
                 <Link href="/my-books">My Books</Link>
               </>
@@ -63,6 +65,7 @@ export default function Navbar() {
 
             <button
               onClick={handleLogout}
+              
               className="bg-red-800 text-white px-3 py-1.5 rounded-lg"
             >
               Logout

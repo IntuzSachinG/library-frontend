@@ -1,6 +1,10 @@
 import API from "@/utils/api";
 
-export const getBooks = () => API.get("/books/get-books");
+// export const getBooks = () => API.get("/books/get-books");
+
+export const getBooks = (params: any) => {
+  return API.get("/books/get-books", { params });
+};
 
 export const createBook = (data: FormData) =>
   API.post("/books/admin/create-book", data);

@@ -8,5 +8,7 @@ export const returnBook = (id: string) =>
 
 export const getMyIssues = () => API.get("/issues/user-see-issue-book-record");
 
-export const getAllIssues = () => API.get("/issues"); 
+// export const getAllIssues = () => API.get("/issues"); 
+export const getAllIssues = (params: any) =>
+API.get("/issues", { params });
 

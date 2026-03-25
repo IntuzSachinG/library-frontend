@@ -5,6 +5,7 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import { loginUser } from "@/services/authService";
 import { useAuth } from "@/hooks/useAuth";
+import { toast } from "react-toastify";
 
 const LoginSchema = Yup.object({
   email: Yup.string().email("Invalid email").required("Email required"),
@@ -33,11 +34,15 @@ export default function Login() {
 
               setUser(user);
 
+              toast.success("Login successful! Redirecting...")
+
               router.push(
                 user.role === "admin" ? "/admin/dashboard" : "/user/dashboard",
               );
             } catch (err: any) {
-              alert(err.response?.data?.message || "Login failed");
+              // alert(err.response?.data?.message || "Login failed");
+               const message = err.response?.data?.message || "Login failed";
+               toast.error(message);
             } finally {
               setSubmitting(false);
             }
@@ -79,3 +84,5 @@ export default function Login() {
     </div>
   );
 }
+
+

@@ -16,7 +16,7 @@ export default function DashboardContent() {
   }, []);
 
   const fetchBooks = async () => {
-    const res = await getBooks();
+    const res = await getBooks({});
     const data = res.data.data;
 
     setBooks(data);

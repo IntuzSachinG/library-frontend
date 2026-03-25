@@ -6,6 +6,7 @@ import { createBook } from "@/services/bookService";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import ProtectedRoute from "@/components/protectedRoute";
+import { toast } from "react-toastify";
 
 const BookSchema = Yup.object({
   title: Yup.string().required("Title is required"),
@@ -48,10 +49,13 @@ function CreateBookPage() {
               }
 
               await createBook(formData);
+              toast.success("Book created successfully");
 
               router.push("/admin/dashboard");
             } catch (err) {
-              alert("Failed to create book");
+              // alert("Failed to create book");
+              const message = "Failed to create book";
+              toast.error(message);
             } finally {
               setSubmitting(false);
             }

@@ -14,7 +14,6 @@ const Footer: React.FC = () => {
           <p>123 Knowledge Lane, Booktown</p>
           <p>Contact: support@library.org</p>
         </div>
-
         <div>
           <h3 className="text-white font-bold text-lg mb-2">Quick Links</h3>
           <ul className="space-y-1">

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Formik, Form, Field } from "formik";
 import { getUserWithBooks, updateUser } from "@/services/userService";
+import { toast } from "react-toastify";
 
 export default function EditUser() {
   const params = useParams();
@@ -28,7 +29,6 @@ export default function EditUser() {
 
   return (
     <div className="p-6 max-w-xl mx-auto bg-white shadow rounded">
-
       <h1 className="text-xl font-bold mb-4">Edit User</h1>
 
       <Formik
@@ -41,29 +41,25 @@ export default function EditUser() {
         onSubmit={async (values) => {
           try {
             await updateUser(id, values);
+            toast.success("User Update Successfully");
             router.push("/admin/users");
           } catch (err: any) {
-            alert(err.response?.data?.message || "Update failed");
+            // alert(err.response?.data?.message || "Update failed");
+            const message = err.response?.data?.message || "Update failed";
+            toast.error(message);
           }
         }}
       >
         {() => (
           <Form className="space-y-4">
-
             <div>
               <label>Name</label>
-              <Field
-                name="name"
-                className="w-full border p-2 rounded"
-              />
+              <Field name="name" className="w-full border p-2 rounded" />
             </div>
 
             <div>
               <label>Email</label>
-              <Field
-                name="email"
-                className="w-full border p-2 rounded"
-              />
+              <Field name="email" className="w-full border p-2 rounded" />
             </div>
 
             <div>
@@ -84,11 +80,9 @@ export default function EditUser() {
             >
               Update User
             </button>
-
           </Form>
         )}
       </Formik>
-
     </div>
   );
 }

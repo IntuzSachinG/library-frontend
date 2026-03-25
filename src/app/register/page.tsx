@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import { registerUser } from "@/services/authService";
+import { toast } from "react-toastify";
 
 const RegisterSchema = Yup.object({
   name: Yup.string().required("Name is required"),
@@ -39,9 +40,12 @@ export default function Register() {
           onSubmit={async (values, { setSubmitting }) => {
             try {
               await registerUser(values);
+              toast.success("Register Successfully");
               router.push("/login");
             } catch (err: any) {
-              alert(err.response?.data?.message || "Registration failed");
+              // alert(err.response?.data?.message || "Registration failed");
+               const message = err.response?.data?.message || "Registration failed";
+               toast.error(message);
             } finally {
               setSubmitting(false);
             }

@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { issueBook } from "@/services/issueService";
 import Link from "next/link";
 import { useState } from "react";
+import { toast } from "react-toastify";
 
 export default function BookCard({ book, isAdmin = false, onDelete }: any) {
   const { user } = useAuth();
@@ -13,9 +14,12 @@ export default function BookCard({ book, isAdmin = false, onDelete }: any) {
     try {
       setLoading(true);
       await issueBook(book.id);
-      alert("Book issued");
+      // alert("Book issued");
+      toast.success("Book issued successfully")
     } catch (err: any) {
-      alert(err.response?.data?.message);
+      // alert(err.response?.data?.message);
+      const message = err.response?.data?.message;
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -43,7 +47,7 @@ export default function BookCard({ book, isAdmin = false, onDelete }: any) {
       <div className="mt-2 flex justify-between items-center text-sm">
         <span className="text-gray-600">Qty: {book.quantity}</span>
 
-        <span
+        {/* <span
           className={`px-2 py-1 rounded-full text-xs ${
             book.quantity > 0
               ? "bg-green-100 text-green-700"
@@ -51,6 +55,16 @@ export default function BookCard({ book, isAdmin = false, onDelete }: any) {
           }`}
         >
           {book.quantity > 0 ? "Available" : "Not Available"}
+        </span> */}
+
+        <span
+          className={`px-2 py-1 rounded-full text-xs ${
+            book.status === "available"
+              ? "bg-green-100 text-green-700"
+              : "bg-red-100 text-red-600"
+          }`}
+        >
+          {book.status}
         </span>
       </div>
 
@@ -92,3 +106,5 @@ export default function BookCard({ book, isAdmin = false, onDelete }: any) {
     </div>
   );
 }
+
+
