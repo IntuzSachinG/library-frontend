@@ -1,50 +1,45 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { useSearchQuery } from "@/hooks/useSearchQuery";
 import { getUsers, updateUserStatus, deleteUser } from "@/services/userService";
+import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
+import Link from "next/link";
+import { User } from "@/types";
 
 export default function Users() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const {
+    search,
+    page,
+    searchInput,
+    setSearchInput,
+    updateUrl,
+    //  sortBy,
+    sortField,
+    order,
+  } = useSearchQuery();
 
-  const page = Number(searchParams.get("page")) || 1;
-  const search = searchParams.get("search") || "";
-  const sortBy = searchParams.get("sortBy") || "name";
-  const order = searchParams.get("order") || "ASC";
-  const limit = 5;
+  // const sortBy = "name";
 
   const [users, setUsers] = useState<any[]>([]);
+  // const [users, setUsers] = useState([]);
+  //  const [users, setUsers] = useState<User | null>(null);
   const [loading, setLoading] = useState(false);
   const [totalPages, setTotalPages] = useState(1);
-
-  const updateUrl = (newParams: Record<string, string | number | null>) => {
-    const params = new URLSearchParams(searchParams.toString());
-
-    Object.entries(newParams).forEach(([key, value]) => {
-      if (value) {
-        params.set(key, value.toString());
-      } else {
-        params.delete(key);
-      }
-    });
-
-    router.push(`${pathname}?${params.toString()}`);
-  };
 
   const load = async () => {
     try {
       setLoading(true);
+
       const res = await getUsers({
         page,
-        limit,
+        limit: 5,
         search,
-        sortBy,
-        order,
+        // sortBy,
+        // order,
+        //  sortBy: sortBy || "name",
+        sort_by: sortField || "name",
+        order: order || "ASC",
       });
 
       setUsers(res?.data?.data || []);
@@ -58,7 +53,7 @@ export default function Users() {
 
   useEffect(() => {
     load();
-  }, [page, search, sortBy, order]);
+  }, [page, search, sortField, order]);
 
   const handleStatusToggle = async (id: string) => {
     const user = users.find((u) => u.id === id);
@@ -72,24 +67,22 @@ export default function Users() {
 
     try {
       await updateUserStatus(id, newStatus);
-      toast.success(`User status updated to ${newStatus}`);
+      toast.success("Status updated");
     } catch {
-      toast.error("Failed to update status");
-      setUsers((prev) =>
-        prev.map((u) => (u.id === id ? { ...u, status: user.status } : u)),
-      );
+      toast.error("Failed to update");
+      load();
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (confirm("Delete this user?")) {
-      try {
-        await deleteUser(id);
-        toast.success("User deleted successfully");
-        load();
-      } catch (err) {
-        toast.error("Delete failed");
-      }
+    if (!confirm("Delete this user?")) return;
+
+    try {
+      await deleteUser(id);
+      toast.success("User deleted");
+      load();
+    } catch {
+      toast.error("Delete failed");
     }
   };
 
@@ -107,16 +100,38 @@ export default function Users() {
       <input
         type="text"
         placeholder="Search users..."
-        value={search}
-        // onChange={(e) => updateUrl({ search: e.target.value, page: 1 })}
-         onChange={(e) => updateUrl({ search: e.target.value })}
-        className="border p-2 mb-4 w-full max-w-sm rounded"
+        value={searchInput}
+        onChange={(e) => setSearchInput(e.target.value)}
+        className="border p-2 mb-4 w-full max-w-sm rounded focus:outline-none focus:ring-2 focus:ring-black"
       />
 
-      <div className="flex gap-3 mb-4">
+      {/* <div className="flex gap-3 mb-4">
         <select
-          value={sortBy}
-          onChange={(e) => updateUrl({ sortBy: e.target.value })}
+          value={order}
+          onChange={(e) => updateUrl({ order: e.target.value, page: 1 })}
+          className="border p-2 rounded"
+        >
+          <option value="ASC">ASC</option>
+          <option value="DESC">DESC</option>
+        </select>
+      </div> */}
+
+      <div className="flex gap-3 mb-4">
+        {/* <select
+    value={sortBy || "name"}
+    onChange={(e) =>
+      updateUrl({ sortBy: e.target.value, page: 1 })
+    }
+    className="border p-2 rounded"
+  >
+    <option value="name">Name</option>
+    <option value="email">Email</option>
+    <option value="created_at">Created</option>
+  </select> */}
+
+        <select
+          value={sortField || "name"}
+          onChange={(e) => updateUrl({ sort_by: e.target.value, page: 1 })}
           className="border p-2 rounded"
         >
           <option value="name">Name</option>
@@ -124,31 +139,24 @@ export default function Users() {
           <option value="created_at">Created</option>
         </select>
 
-        {/* <button
-          onClick={() => updateUrl({ order: order === "ASC" ? "DESC" : "ASC" })}
-          className="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300"
-        >
-          {order}
-        </button> */}
-
-         <select
+        <select
           value={order}
-          onChange={(e) => updateUrl({ order: e.target.value })}
-          className="border p-2"
+          onChange={(e) => updateUrl({ order: e.target.value, page: 1 })}
+          className="border p-2 rounded"
         >
-          <option value="DESC">DESC</option>
           <option value="ASC">ASC</option>
+          <option value="DESC">DESC</option>
         </select>
       </div>
 
-      <div className="overflow-x-auto relative min-h-50">
+      <div className="overflow-x-auto relative min-h-40">
         {loading && users.length === 0 && (
-          <div className="absolute inset-0 bg-white/60 flex items-center justify-center z-10">
+          <div className="absolute inset-0 flex items-center justify-center">
             <div className="text-gray-500 animate-pulse">Loading...</div>
           </div>
         )}
 
-        <table className="w-full bg-white shadow rounded-lg transition">
+        <table className="w-full bg-white shadow rounded-lg">
           <thead className="bg-gray-100 text-left text-sm">
             <tr>
               <th className="p-3">Name</th>
@@ -160,70 +168,74 @@ export default function Users() {
           </thead>
 
           <tbody>
-            {users.length > 0 ? (
-              users.map((u: any) => (
-                <tr key={u.id} className="border-t hover:bg-gray-50 transition">
-                  <td className="p-3 font-medium">
-                    <Link
-                      href={`/admin/users/${u.id}`}
-                      className="text-blue-600 hover:underline"
-                    >
-                      {u.name}
-                    </Link>
-                  </td>
-                  <td className="p-3">{u.email}</td>
-                  <td className="p-3 capitalize">{u.role}</td>
-                  <td className="p-3">
-                    <span
-                      className={`px-2 py-1 rounded text-xs ${
-                        u.status === "active"
-                          ? "bg-green-100 text-green-700"
-                          : "bg-red-100 text-red-600"
-                      }`}
-                    >
-                      {u.status}
-                    </span>
-                  </td>
-                  <td className="p-3 flex gap-2">
-                    <button
-                      onClick={() => handleStatusToggle(u.id)}
-                      disabled={loading}
-                      className="bg-yellow-500 text-white px-2 py-1 rounded text-sm hover:bg-yellow-600 disabled:opacity-50"
-                    >
-                      Toggle
-                    </button>
-                    <button
-                      onClick={() => handleDelete(u.id)}
-                      disabled={loading}
-                      className="bg-red-500 text-white px-2 py-1 rounded text-sm hover:bg-red-600 disabled:opacity-50"
-                    >
-                      Delete
-                    </button>
-                    <Link
-                      href={`/admin/users/edit/${u.id}`}
-                      className="bg-blue-500 text-white px-2 py-1 rounded text-sm hover:bg-blue-600"
-                    >
-                      Edit
-                    </Link>
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={5} className="p-10 text-center text-gray-500">
-                  No users found.
-                </td>
-              </tr>
-            )}
+            {users.length > 0
+              ? users.map((u: any) => (
+                  <tr key={u.id} className="border-t hover:bg-gray-50">
+                    <td className="p-3 font-medium">
+                      <Link
+                        href={`/admin/users/${u.id}`}
+                        className="text-blue-600 hover:underline"
+                      >
+                        {u.name}
+                      </Link>
+                    </td>
+
+                    <td className="p-3">{u.email}</td>
+
+                    <td className="p-3 capitalize">{u.role}</td>
+
+                    <td className="p-3">
+                      <span
+                        className={`px-2 py-1 rounded text-xs ${
+                          u.status === "active"
+                            ? "bg-green-100 text-green-700"
+                            : "bg-red-100 text-red-600"
+                        }`}
+                      >
+                        {u.status}
+                      </span>
+                    </td>
+
+                    <td className="p-3 flex gap-2">
+                      <button
+                        onClick={() => handleStatusToggle(u.id)}
+                        className="bg-yellow-500 text-white px-2 py-1 rounded text-sm hover:bg-yellow-600"
+                      >
+                        Toggle
+                      </button>
+
+                      <button
+                        onClick={() => handleDelete(u.id)}
+                        className="bg-red-500 text-white px-2 py-1 rounded text-sm hover:bg-red-600"
+                      >
+                        Delete
+                      </button>
+
+                      <Link
+                        href={`/admin/users/edit/${u.id}`}
+                        className="bg-blue-500 text-white px-2 py-1 rounded text-sm hover:bg-blue-600"
+                      >
+                        Edit
+                      </Link>
+                    </td>
+                  </tr>
+                ))
+              : !loading && (
+                  <tr>
+                    <td colSpan={5} className="p-10 text-center text-gray-500">
+                      No users found
+                    </td>
+                  </tr>
+                )}
           </tbody>
         </table>
       </div>
 
       <div className="flex gap-3 mt-6 items-center justify-end">
         <button
-          disabled={page === 1 || loading}
+          disabled={page === 1}
           onClick={() => updateUrl({ page: page - 1 })}
-          className="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 disabled:opacity-50"
+          className="px-3 py-1 bg-gray-200 rounded disabled:opacity-50"
         >
           Prev
         </button>
@@ -233,9 +245,9 @@ export default function Users() {
         </span>
 
         <button
-          disabled={page === totalPages || loading}
+          disabled={page === totalPages}
           onClick={() => updateUrl({ page: page + 1 })}
-          className="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 disabled:opacity-50"
+          className="px-3 py-1 bg-gray-200 rounded disabled:opacity-50"
         >
           Next
         </button>

@@ -5,13 +5,19 @@ import { useParams, useRouter } from "next/navigation";
 import { Formik, Form, Field } from "formik";
 import { getUserWithBooks, updateUser } from "@/services/userService";
 import { toast } from "react-toastify";
+import { User } from "@/types";
+import { useFormStatus } from "react-dom";
 
 export default function EditUser() {
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
 
-  const [initialValues, setInitialValues] = useState<any>(null);
+  // const { pending } = useFormStatus();
+
+  // const [initialValues, setInitialValues] = useState<any>(null);
+
+  const [initialValues, setInitialValues] = useState<User | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -76,9 +82,13 @@ export default function EditUser() {
 
             <button
               type="submit"
+              // disabled={pending}
+              // aria-disabled={pending}
               className="bg-blue-600 text-white px-4 py-2 rounded"
             >
-              Update User
+              
+               {/* {pending ? 'Saving...' : 'Save'} */}
+               Update User
             </button>
           </Form>
         )}

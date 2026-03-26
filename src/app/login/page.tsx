@@ -34,7 +34,7 @@ export default function Login() {
 
               setUser(user);
 
-              toast.success("Login successful! Redirecting...")
+              toast.success("Login successfully")
 
               router.push(
                 user.role === "admin" ? "/admin/dashboard" : "/user/dashboard",

@@ -7,12 +7,20 @@ import { registerUser } from "@/services/authService";
 import { toast } from "react-toastify";
 
 const RegisterSchema = Yup.object({
-  name: Yup.string().required("Name is required"),
+  name: Yup.string().required("Name is required").matches(/^[^0-9]+$/, 'Name cannot contain numbers'),
   email: Yup.string().email("Invalid email").required("Email is required"),
   password: Yup.string()
     .min(6, "Minimum 6 characters")
     .required("Password required"),
-  mobile: Yup.string().required("Mobile is required"),
+  // mobile: Yup.string().required("Mobile is required"),
+
+  mobile: Yup.string()
+    .nullable()
+    .notRequired()
+    .test("is-valid-mobile", "Invalid mobile number", (value) => {
+      if (!value) return true;
+      return /^\+?[1-9]\d{1,14}$/.test(value);
+    }),
   gender: Yup.string().required("Gender is required"),
   birthdate: Yup.string().required("Birthdate is required"),
 });
@@ -39,13 +47,20 @@ export default function Register() {
           validationSchema={RegisterSchema}
           onSubmit={async (values, { setSubmitting }) => {
             try {
-              await registerUser(values);
-              toast.success("Register Successfully");
+              const payload = {
+                ...values,
+                mobile: values.mobile || null,
+              };
+              // await registerUser(values);
+              await registerUser(payload);
+
+              toast.success("User registered successfully");
               router.push("/login");
             } catch (err: any) {
               // alert(err.response?.data?.message || "Registration failed");
-               const message = err.response?.data?.message || "Registration failed";
-               toast.error(message);
+              const message =
+                err.response?.data?.message || "Registration failed";
+              toast.error(message);
             } finally {
               setSubmitting(false);
             }
@@ -100,6 +115,7 @@ export default function Register() {
                     <option value="">Select</option>
                     <option value="male">Male</option>
                     <option value="female">Female</option>
+                    <option value="other">Other</option>
                   </Field>
                   <ErrorMessage
                     name="gender"

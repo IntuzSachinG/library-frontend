@@ -53,7 +53,7 @@ const Footer: React.FC = () => {
       </div>
 
       <div className="text-center py-4 border-t border-gray-700 text-xs">
-        &copy; {currentYear} My Own Library. All rights reserved.
+        &copy; {currentYear} My Own Library. All rights not come here reserved.
       </div>
     </footer>
   );

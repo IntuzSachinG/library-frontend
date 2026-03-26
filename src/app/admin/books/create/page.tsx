@@ -14,6 +14,7 @@ const BookSchema = Yup.object({
   description: Yup.string().required("Description is required"),
   quantity: Yup.number().min(0, "Must be >= 0").required("Quantity required"),
   status: Yup.string().required("Status required"),
+  // image:Yup.string().required("Image Field is required")
 });
 
 function CreateBookPage() {
@@ -34,6 +35,7 @@ function CreateBookPage() {
             description: "",
             quantity: 1,
             status: "available",
+            // image:"",
           }}
           validationSchema={BookSchema}
           onSubmit={async (values, { setSubmitting }) => {
@@ -54,7 +56,8 @@ function CreateBookPage() {
               router.push("/admin/dashboard");
             } catch (err) {
               // alert("Failed to create book");
-              const message = "Failed to create book";
+              // const message = "Failed to create book";
+              const message = "Image Field is required";
               toast.error(message);
             } finally {
               setSubmitting(false);
@@ -136,10 +139,21 @@ function CreateBookPage() {
                 <label className="block text-sm font-medium">
                   Upload Image
                 </label>
-                <input
+                {/* <input
                   type="file"
                   onChange={(e: any) => setFile(e.target.files[0])}
                   className="mt-1"
+                /> */}
+
+                 <input
+                  type="file"
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                    if (e.target.files && e.target.files[0]) {
+                      setFile(e.target.files[0]);
+                      
+                    }
+                    // className="mt-1"
+                  }}
                 />
               </div>
 

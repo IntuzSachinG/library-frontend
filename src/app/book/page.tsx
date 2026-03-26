@@ -1,60 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { useSearchQuery } from "@/hooks/useSearchQuery";
 import { getBooks } from "@/services/bookService";
+import { useEffect, useState } from "react";
 import BookCard from "@/components/BookCard";
-import { useAuth } from "@/hooks/useAuth";
+import { Book } from "@/types";
 
 export default function AllBooksPage() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const { user } = useAuth();
+  const {
+    search,
+    page,
+    searchInput,
+    setSearchInput,
+    updateUrl,
+    sortField,
+    order,
+  } = useSearchQuery();
 
-  const page = Number(searchParams.get("page")) || 1;
-   const search = searchParams.get("search") || "";
-//   const query = searchParams.get("search") || "";
-  const sortField = searchParams.get("sort_by") || "created_at";
-  const order = searchParams.get("order") || "DESC";
-
-  const [books, setBooks] = useState([]);
+  // const [books, setBooks] = useState<any[]>([]);
+   const [books, setBooks] = useState([]);
   const [totalPages, setTotalPages] = useState(1);
-  const [searchTerm, setSearchTerm] = useState(search);
+  const [loading, setLoading] = useState(false);
 
-  const updateUrl = (newParams: Record<string, string | number | null>) => {
-    const params = new URLSearchParams(searchParams.toString());
-    Object.entries(newParams).forEach(([key, value]) => {
-      if (value) params.set(key, value.toString());
-      else params.delete(key);
-    });
-    router.push(`${pathname}?${params.toString()}`);
-  };
-
-//   const fetchBooks = async () => {
-//     try {
-//       const res = await getBooks({
-//         page,
-//         limit: 6,
-//         // search: query.length >= 3 ? query : "",
-//         //   search: query,
-//         sort_by: sortField,
-//         order,
-//       });
-//       setBooks(res.data.data);
-//       setTotalPages(res.data.totalPages);
-//     } catch (err) {
-//       console.error("Failed to load books", err);
-//     }
-//   };
-
- const fetchBooks = async () => {
+  const fetchBooks = async () => {
     try {
+      setLoading(true);
+
       const res = await getBooks({
         page,
-        limit: 6,
+        limit: 3,
         search,
-        sort_by: sortField,
+        sort_by: sortField || "created_at",
         order,
       });
 
@@ -62,152 +38,37 @@ export default function AllBooksPage() {
       setTotalPages(res.data.totalPages);
     } catch (err) {
       console.error(err);
+    } finally {
+      setLoading(false);
     }
   };
 
-//   useEffect(() => {
-//     fetchBooks();
-//   }, [page, query, sortField, order]);
-
- useEffect(() => {
+  useEffect(() => {
     fetchBooks();
   }, [page, search, sortField, order]);
 
-
-//   const handleSearchChange = (val: string) => {
-//     setSearchTerm(val);
-//     if (val.length >= 3) {
-//       updateUrl({ search: val, page: 1 });
-    
-//     } else if (val.length === 0) {
-//       updateUrl({ search: null, page: 1 });
-//     }
-//   };
-
-// const handleSearchChange = (val: string) => {
-//     setSearchTerm(val);
-//     if (val.length >= 3) {
-//       updateUrl({ search: val, page: 1 });
-    
-//     } else if (val.length === 0) {
-//       updateUrl({ search: null, page: 1 });
-//     }
-//   };
-
   return (
-    // <div className="max-w-7xl mx-auto p-6">
-    //   <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-    //     <h1 className="text-2xl font-bold">Explore Library</h1>
-    // <div className="p-6">
-    //   <div className="flex justify-between items-center mb-4">
-    //     <h1 className="text-2xl font-bold">Explore Library</h1> 
-
-    //     {/* <div className="w-full md:w-1/3">
-    //       <input
-    //         type="text"
-    //         placeholder="Search (min. 3 characters)..."
-    //         value={searchTerm}
-    //         onChange={(e) => handleSearchChange(e.target.value)}
-    //         className="w-full border p-2 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-    //       />
-    //     </div> */}
-
-    //       <input
-    //     type="text"
-    //     placeholder="Search books..."
-    //     value={search}
-    //     onChange={(e) => {
-    //       updateUrl({ search: e.target.value, page: 1 });
-    //     }}
-    //     className="border p-2 mb-4 w-full"
-    //   />
-
-
-    //     <div className="flex gap-2">
-    //       <select
-    //         value={sortField}
-    //         onChange={(e) => updateUrl({ sort_by: e.target.value })}
-    //         className="border p-2 rounded-lg"
-    //       >
-    //         <option value="created_at">Latest</option>
-    //         <option value="title">Title</option>
-    //         <option value="author">Author</option>
-    //       </select>
-
-    //       <select
-    //         value={order}
-    //         onChange={(e) => updateUrl({ order: e.target.value })}
-    //         className="border p-2 rounded-lg"
-    //       >
-    //         <option value="DESC">DESC</option>
-    //         <option value="ASC">ASC</option>
-    //       </select>
-    //     </div>
-    //   </div>
-
-    //   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-    //     {books.length > 0 ? (
-    //       books.map((book: any) => <BookCard key={book.id} book={book} />)
-    //     ) : (
-    //       <p className="col-span-full text-center py-10 text-gray-500">
-    //         No books found.
-    //       </p>
-    //     )}
-    //   </div>
-
-    //   {totalPages > 1 && (
-    //     <div className="flex justify-center items-center gap-4 mt-10">
-    //       <button
-    //         onClick={() => updateUrl({ page: page - 1 })}
-    //         disabled={page === 1}
-    //         className="px-4 py-2 bg-white border rounded-md disabled:opacity-50 hover:bg-gray-50"
-    //       >
-    //         Previous
-    //       </button>
-
-    //       <span className="text-sm font-medium">
-    //         Page {page} of {totalPages}
-    //       </span>
-
-    //       <button
-    //         onClick={() => updateUrl({ page: page + 1 })}
-    //         disabled={page === totalPages}
-    //         className="px-4 py-2 bg-white border rounded-md disabled:opacity-50 hover:bg-gray-50"
-    //       >
-    //         Next
-    //       </button>
-    //     </div>
-    //   )}
-    // </div>
-     <div className="p-6">
-      <div className="flex justify-between items-center mb-4">
-        <h1 className="text-2xl font-bold">Manage Books</h1>
-        {/* <Link
-          href="/admin/books/create"
-          className="bg-black text-white px-4 py-2 rounded"
-        >
-          Add Book
-        </Link> */}
+    <div className="p-6">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold">Explore Books</h1>
       </div>
 
       <input
         type="text"
         placeholder="Search books..."
-        value={search}
-        onChange={(e) => {
-        //   updateUrl({ search: e.target.value, page: 1 });
-         updateUrl({ search: e.target.value });
-        }}
-        className="border p-2 mb-4 w-full"
+        value={searchInput}
+        onChange={(e) => setSearchInput(e.target.value)}
+        // className="border p-2 mb-4 w-full rounded"
+        className="border p-2 mb-4 w-full max-w-sm  rounded focus:outline-none focus:ring-2 focus:ring-black"
       />
 
-      <div className="flex gap-2 mb-4">
+      <div className="flex gap-3 mb-6">
         <select
-          value={sortField}
-          onChange={(e) => updateUrl({ sort_by: e.target.value })}
-          className="border p-2"
+          value={sortField || "created_at"}
+          onChange={(e) => updateUrl({ sort_by: e.target.value, page: 1 })}
+          className="border p-2 rounded"
         >
-          <option value="created_at">Created</option>
+          <option value="created_at">Latest</option>
           <option value="title">Title</option>
           <option value="author">Author</option>
           <option value="quantity">Quantity</option>
@@ -215,48 +76,52 @@ export default function AllBooksPage() {
 
         <select
           value={order}
-          onChange={(e) => updateUrl({ order: e.target.value })}
-          className="border p-2"
+          onChange={(e) => updateUrl({ order: e.target.value, page: 1 })}
+          className="border p-2 rounded"
         >
           <option value="DESC">DESC</option>
           <option value="ASC">ASC</option>
         </select>
       </div>
 
-      {/* <div className="grid grid-cols-3 gap-4">
-        {books.map((b: any) => (
-          <BookCard key={b.id} book={b} isAdmin onDelete={handleDelete} />
+      {loading && (
+        <div className="text-center text-gray-500 mb-4 animate-pulse">
+          Loading books...
+        </div>
+      )}
 
-        ))}
-      </div> */}
-
-         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {books.length > 0 ? (
-          books.map((book: any) => <BookCard key={book.id} book={book} />)
-        ) : (
-          <p className="col-span-full text-center py-10 text-gray-500">
-            No books found.
-          </p>
-        )}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {books.length > 0
+          // ? books.map((book: any) => <BookCard key=
+          ? books.map((book: Book) => <BookCard key=
+          {book.id} book={book} />)
+          : !loading && (
+              <p className="col-span-full text-center text-gray-500">
+                No books found
+              </p>
+            )}
       </div>
 
-      <div className="flex justify-center gap-3 mt-6">
+      {/* <div className="flex justify-center items-center gap-4 mt-8"> */}
+       <div className="flex justify-end gap-3 mt-6 items-center">
         <button
+         disabled={page === 1}
           onClick={() => updateUrl({ page: page - 1 })}
-          disabled={page === 1}
-          className="px-3 py-1 bg-gray-300 rounded disabled:opacity-50"
+          // disabled={page === 1}
+          className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
         >
           Prev
         </button>
 
-        <span>
+        <span className="text-sm font-medium">
           Page {page} of {totalPages}
         </span>
 
         <button
+        disabled={page === totalPages}
           onClick={() => updateUrl({ page: page + 1 })}
-          disabled={page === totalPages}
-          className="px-3 py-1 bg-gray-300 rounded disabled:opacity-50"
+          // disabled={page === totalPages}
+          className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
         >
           Next
         </button>
@@ -264,5 +129,3 @@ export default function AllBooksPage() {
     </div>
   );
 }
-//   );
-// }

@@ -5,6 +5,8 @@ import { getMyIssues } from "@/services/issueService";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/protectedRoute";
+import { PiBooksBold } from "react-icons/pi";
+import { ImProfile } from "react-icons/im";
 
 export default function UserDashboard() {
   const { user } = useAuth();
@@ -45,14 +47,14 @@ export default function UserDashboard() {
             href="/my-books"
             className="bg-blue-500 text-white px-4 py-2 rounded"
           >
-            My Books
+            <PiBooksBold />My Books
           </Link>
 
           <Link
             href="/profile"
             className="bg-gray-500 text-white px-4 py-2 rounded"
           >
-            Profile
+            <ImProfile />Profile
           </Link>
         </div>
       </div>

@@ -3,9 +3,12 @@
 import { useEffect, useState } from "react";
 import { getBooks, deleteBook, updateBook } from "@/services/bookService";
 import Link from "next/link";
+import { Book } from "@/types";
+import { BiSolidBookAdd } from "react-icons/bi";
 
 export default function DashboardContent() {
-  const [books, setBooks] = useState<any[]>([]);
+  // const [books, setBooks] = useState<any[]>([]);
+   const [books, setBooks] = useState<Book | null>(null);
   const [stats, setStats] = useState({
     total: 0,
     available: 0,
@@ -22,7 +25,9 @@ export default function DashboardContent() {
     setBooks(data);
 
     const total = data.length;
-    const available = data.filter((b: any) => b.status === "available").length;
+    // const available = data.filter((b: any) => b.status === "available").length;
+
+     const available = data.filter((b:Book) => b.status === "available").length;
 
     setStats({ total, available });
   };
@@ -58,7 +63,7 @@ export default function DashboardContent() {
           href="/admin/books/create"
           className="bg-green-500 text-white px-4 py-2 rounded"
         >
-          Add Book
+          <BiSolidBookAdd />Add Book
         </Link>
       </div>
 

@@ -61,21 +61,17 @@ import { getMyIssues, returnBook } from "@/services/issueService";
 import { toast } from "react-toastify";
 
 export default function MyBooks() {
-
-
   const [data, setData] = useState([]);
 
   const [issues, setIssues] = useState<any[]>([]);
   const load = async () => {
     const res = await getMyIssues();
-     
+
     setData(res.data.data);
-     
   };
 
   useEffect(() => {
     load();
-  
   }, []);
 
   const handleReturn = async (id: string) => {
@@ -148,17 +144,17 @@ export default function MyBooks() {
                   </button>
                 )} */}
 
-                 {i.status === "issued" ? (
-                      <button
-                        onClick={() => handleReturn(i.id).then(load)}
-                        // disabled={loading}
-                        className="bg-blue-500 text-white px-3 py-1 rounded text-sm hover:bg-blue-600 disabled:opacity-50"
-                      >
-                        Return
-                      </button>
-                    ) : (
-                      <span className="text-gray-400 text-sm">Completed</span>
-                    )}
+                {i.status === "issued" ? (
+                  <button
+                    onClick={() => handleReturn(i.id).then(load)}
+                    // disabled={loading}
+                    className="bg-blue-500 text-white px-3 py-1 rounded text-sm hover:bg-blue-600 disabled:opacity-50"
+                  >
+                    Return
+                  </button>
+                ) : (
+                  <span className="text-gray-400 text-sm">Completed</span>
+                )}
               </td>
             </tr>
           ))}

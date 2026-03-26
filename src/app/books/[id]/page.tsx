@@ -7,13 +7,15 @@ import { issueBook } from "@/services/issueService";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "react-toastify";
+import { Book } from "@/types";
 
 export default function BookDetailPage() {
   const { id } = useParams();
   const router = useRouter();
   const { user } = useAuth();
 
-  const [book, setBook] = useState<any>(null);
+  // const [book, setBook] = useState<any>(null);
+    const [book, setBook] = useState<Book | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {

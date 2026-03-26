@@ -7,6 +7,7 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import ProtectedRoute from "@/components/protectedRoute";
 import { toast } from "react-toastify";
+import { Book } from "@/types";
 
 const BookSchema = Yup.object({
   title: Yup.string().required("Title is required"),
@@ -20,7 +21,9 @@ function EditBookPage() {
   const { id } = useParams();
   const router = useRouter();
 
-  const [initialValues, setInitialValues] = useState<any>(null);
+  // const [initialValues, setInitialValues] = useState<any>(null);
+
+  const [initialValues, setInitialValues] = useState<Book | null>(null);
   const [file, setFile] = useState<File | null>(null);
 
   useEffect(() => {
@@ -29,10 +32,12 @@ function EditBookPage() {
 
   const fetchBook = async () => {
     const res = await getBooks({});
-    const found = res.data.data.find((b: any) => b.id === id);
+    // const found = res.data.data.find((b: any) => b.id === id);
+      const found = res.data.data.find((b: Book) => b.id === id);
 
     if (found) {
       setInitialValues({
+        id:found.id,
         title: found.title,
         author: found.author,
         description: found.description,
@@ -167,9 +172,18 @@ function EditBookPage() {
                 <label className="block text-sm font-medium">
                   Change Image (optional)
                 </label>
-                <input
+                {/* <input
                   type="file"
                   onChange={(e: any) => setFile(e.target.files[0])}
+                /> */}
+
+                <input
+                  type="file"
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                    if (e.target.files && e.target.files[0]) {
+                      setFile(e.target.files[0]);
+                    }
+                  }}
                 />
               </div>
 

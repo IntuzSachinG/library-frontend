@@ -1,47 +1,29 @@
 "use client";
 
-import { useEffect, useState } from "react";
-// import { getBooks } from "@/services/bookService";
-import BookCard from "@/components/BookCard";
-import { getBooks } from "@/services/bookService";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function Home() {
-  const [books, setBooks] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchBooks();
-  }, []);
-
-  const fetchBooks = async () => {
-    try {
-      setLoading(true);
-      const res = await getBooks({});
-      setBooks(res.data.data);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (loading) {
-    return <p className="p-6">Loading books...</p>;
-  }
-
-  if (books.length === 0) {
-    return <p className="p-6">No books available</p>;
-  }
+  const { user } = useAuth();
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold mb-4">All Books</h1>
+    <div className="h-[80vh] flex flex-col items-center justify-center text-center">
+      <h1 className="text-3xl font-bold mb-4">
+        Welcome to Library Management System
+      </h1>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {books.map((b: any) => (
-          <BookCard key={b.id} book={b} />
-        ))}
-      </div>
+      <p className="text-gray-600 mb-6">
+        {user
+          ? `Hello ${user.name}, explore books and manage your library.`
+          : "Please login to continue"}
+      </p>
+
+      {user?.role === "user" && (
+        <p className="text-blue-500">You can view and issue books.</p>
+      )}
+
+      {user?.role === "admin" && (
+        <p className="text-green-500">You can manage books and users.</p>
+      )}
     </div>
   );
 }
