@@ -22,39 +22,47 @@ export default function UserDashboard() {
 
   return (
     <ProtectedRoute>
-      <div className="p-6">
-        <h1 className="text-2xl font-bold mb-4">Welcome, {user?.name}</h1>
+      <div className="min-h-screen p-6 bg-linear-to-br from-blue-200 via-purple-200 to-pink-200">
+        <h1 className="text-3xl font-bold mb-6 text-gray-800">
+          Welcome, {user?.name}
+        </h1>
 
-        <div className="grid grid-cols-3 gap-4 mb-6">
-          <div className="bg-white p-4 shadow rounded">
-            <p>Total Books</p>
-            <h2 className="text-xl">{total}</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+          <div className="p-6 rounded-2xl bg-white/30 backdrop-blur-xl border border-white/40 shadow-md hover:shadow-lg transition">
+            <p className="text-gray-700 text-sm">Total Books</p>
+            <h2 className="text-2xl font-bold text-gray-900 mt-1">{total}</h2>
           </div>
 
-          <div className="bg-white p-4 shadow rounded">
-            <p>Active</p>
-            <h2 className="text-xl">{active}</h2>
+          <div className="p-6 rounded-2xl bg-white/30 backdrop-blur-xl border border-white/40 shadow-md hover:shadow-lg transition">
+            <p className="text-gray-700 text-sm">Active</p>
+            <h2 className="text-2xl font-bold text-yellow-700 mt-1">
+              {active}
+            </h2>
           </div>
 
-          <div className="bg-white p-4 shadow rounded">
-            <p>Returned</p>
-            <h2 className="text-xl">{returned}</h2>
+          <div className="p-6 rounded-2xl bg-white/30 backdrop-blur-xl border border-white/40 shadow-md hover:shadow-lg transition">
+            <p className="text-gray-700 text-sm">Returned</p>
+            <h2 className="text-2xl font-bold text-green-700 mt-1">
+              {returned}
+            </h2>
           </div>
         </div>
 
         <div className="flex gap-4">
           <Link
             href="/my-books"
-            className="bg-blue-500 text-white px-4 py-2 rounded"
+            className="flex items-center gap-2 px-6 py-3 rounded-xl text-white font-medium bg-blue-500/80 hover:bg-blue-600 transition shadow"
           >
-            <PiBooksBold />My Books
+            <PiBooksBold size={18} />
+            My Books
           </Link>
 
           <Link
             href="/profile"
-            className="bg-gray-500 text-white px-4 py-2 rounded"
+            className="flex items-center gap-2 px-6 py-3 rounded-xl text-white font-medium bg-gray-600/80 hover:bg-gray-700 transition shadow"
           >
-            <ImProfile />Profile
+            <ImProfile size={16} />
+            Profile
           </Link>
         </div>
       </div>

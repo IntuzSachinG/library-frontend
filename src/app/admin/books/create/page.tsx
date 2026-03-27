@@ -14,7 +14,6 @@ const BookSchema = Yup.object({
   description: Yup.string().required("Description is required"),
   quantity: Yup.number().min(0, "Must be >= 0").required("Quantity required"),
   status: Yup.string().required("Status required"),
-  // image:Yup.string().required("Image Field is required")
 });
 
 function CreateBookPage() {
@@ -22,9 +21,13 @@ function CreateBookPage() {
   const [file, setFile] = useState<File | null>(null);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 p-6">
-      <div className="bg-white w-full max-w-2xl p-8 rounded-2xl shadow-xl">
-        <h2 className="text-2xl font-semibold mb-6 text-center">
+    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-blue-200 via-purple-200 to-pink-200 p-6">
+      <div
+        className="w-full max-w-2xl p-8 rounded-3xl 
+        bg-white/30 backdrop-blur-xl border border-white/40 
+        shadow-2xl"
+      >
+        <h2 className="text-3xl font-bold mb-6 text-center text-gray-800">
           Add New Book
         </h2>
 
@@ -35,10 +38,9 @@ function CreateBookPage() {
             description: "",
             quantity: 1,
             status: "available",
-            // image:"",
           }}
           validationSchema={BookSchema}
-          onSubmit={async (values, { setSubmitting }) => {
+          onSubmit={async (values) => {
             try {
               const formData = new FormData();
 
@@ -55,35 +57,43 @@ function CreateBookPage() {
 
               router.push("/admin/dashboard");
             } catch (err) {
-              // alert("Failed to create book");
-              // const message = "Failed to create book";
               const message = "Image Field is required";
               toast.error(message);
-            } finally {
-              setSubmitting(false);
-            }
+            } 
           }}
         >
-          {({ isSubmitting }) => (
-            <Form className="space-y-5">
+          {({ isSubmitting, values }) => (
+            <Form className="space-y-6">
               <div>
-                <label className="block text-sm font-medium">Title</label>
+                <label className="block text-sm font-semibold text-gray-800">
+                  Title
+                </label>
                 <Field
                   name="title"
-                  className="w-full mt-1 border p-2 rounded-lg focus:ring-2 focus:ring-blue-400"
+                  placeholder="Enter book title"
+                  className="w-full mt-2 p-3 rounded-xl 
+                  bg-white/60 backdrop-blur-md 
+                  border border-white/40 
+                  focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
                 <ErrorMessage
                   name="title"
                   component="p"
-                  className="text-red-700 text-xs mt-1"
+                  className="text-red-600 text-xs mt-1"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium">Author</label>
+                <label className="block text-sm font-semibold text-gray-800">
+                  Author
+                </label>
                 <Field
                   name="author"
-                  className="w-full mt-1 border p-2 rounded-lg focus:ring-2 focus:ring-blue-400"
+                  placeholder="Enter author name"
+                  className="w-full mt-2 p-3 rounded-xl 
+                  bg-white/60 backdrop-blur-md 
+                  border border-white/40 
+                  focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
                 <ErrorMessage
                   name="author"
@@ -93,66 +103,86 @@ function CreateBookPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium">Description</label>
+                <label className="block text-sm font-semibold text-gray-800">
+                  Description
+                </label>
                 <Field
                   as="textarea"
                   name="description"
                   rows={3}
-                  className="w-full mt-1 border p-2 rounded-lg focus:ring-2 focus:ring-blue-400"
+                  placeholder="Write short description..."
+                  className="w-full mt-2 p-3 rounded-xl 
+                  bg-white/60 backdrop-blur-md 
+                  border border-white/40 
+                  focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
                 <ErrorMessage
                   name="description"
                   component="p"
-                  className="text-red-500 text-xs mt-1"
+                  className="text-red-600 text-xs mt-1"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium">Quantity</label>
+                  <label className="block text-sm font-semibold text-gray-800">
+                    Quantity
+                  </label>
                   <Field
                     type="number"
                     name="quantity"
-                    className="w-full mt-1 border p-2 rounded-lg"
+                    className="w-full mt-2 p-3 rounded-xl 
+                    bg-white/60 backdrop-blur-md 
+                    border border-white/40 
+                    focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                   <ErrorMessage
                     name="quantity"
                     component="p"
-                    className="text-red-500 text-xs mt-1"
+                    className="text-red-600 text-xs mt-1"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium">Status</label>
-                  <Field
-                    as="select"
-                    name="status"
-                    className="w-full mt-1 border p-2 rounded-lg"
-                  >
-                    <option value="available">Available</option>
-                    <option value="unavailable">Unavailable</option>
-                  </Field>
+                  <label className="text-sm font-semibold text-gray-800">
+                    Status
+                  </label>
+
+                  <div className="relative mt-2">
+                    <Field
+                      as="select"
+                      name="status"
+                      className={`w-full p-3 pr-10 rounded-xl 
+                    bg-white/60 backdrop-blur-md border border-white/40 
+                    
+                    ${
+                      values.status === "available"
+                        ? "text-green-700"
+                        : "text-red-600"
+                    }`}
+                    >
+                      <option value="available">Available</option>
+                      <option value="unavailable">Unavailable</option>
+                    </Field>
+                  </div>
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium">
+                <label className="block text-sm font-semibold text-gray-800">
                   Upload Image
                 </label>
-                {/* <input
-                  type="file"
-                  onChange={(e: any) => setFile(e.target.files[0])}
-                  className="mt-1"
-                /> */}
 
-                 <input
+                <input
                   type="file"
+                  className="mt-2 w-full p-3 rounded-xl 
+                  bg-white/50 backdrop-blur-md 
+                  border border-dashed border-white/50 
+                  cursor-pointer hover:bg-white/70 transition"
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                     if (e.target.files && e.target.files[0]) {
                       setFile(e.target.files[0]);
-                      
                     }
-                    // className="mt-1"
                   }}
                 />
               </div>
@@ -160,7 +190,12 @@ function CreateBookPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-green-500 text-white py-2 rounded-lg hover:bg-green-600 transition"
+                className={`w-full py-3 rounded-xl text-white font-semibold transition backdrop-blur-md
+                  ${
+                    isSubmitting
+                      ? "bg-gray-400 cursor-not-allowed"
+                      : "bg-green-500/80 hover:bg-green-600/90"
+                  }`}
               >
                 {isSubmitting ? "Creating..." : "Create Book"}
               </button>

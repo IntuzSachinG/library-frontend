@@ -15,23 +15,19 @@ export default function RootLayout({
   return (
     <ViewTransitions>
       <html lang="en">
-        <body>
-          <NextTopLoader
-            color="#2299DD"
-            initialPosition={0.08}
-            crawlSpeed={200}
-            height={3}
-            crawl={true}
-            showSpinner={false}
-            easing="easeinout"
-            speed={200}
-            shadow="0 0 10px #2299DD,0 0 5px #2299DD"
-          />
+        <body className="bg-gray-50 text-gray-800 scroll-smooth">
+          <NextTopLoader color="#6366f1" height={3} showSpinner={false} />
+
           <AuthProvider>
-            <Navbar />
-            {children}
+            <div className="flex flex-col min-h-screen">
+              <Navbar />
+
+              <main className="grow px-4 md:px-8 py-6">{children}</main>
+
+              <Footer />
+            </div>
+
             <ToastContainer position="top-right" autoClose={3000} />
-            <Footer />
           </AuthProvider>
         </body>
       </html>

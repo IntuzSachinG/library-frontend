@@ -14,18 +14,17 @@ export default function Users() {
     searchInput,
     setSearchInput,
     updateUrl,
-    //  sortBy,
     sortField,
     order,
   } = useSearchQuery();
 
-  // const sortBy = "name";
-
-  const [users, setUsers] = useState<any[]>([]);
-  // const [users, setUsers] = useState([]);
-  //  const [users, setUsers] = useState<User | null>(null);
+  const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
   const [totalPages, setTotalPages] = useState(1);
+
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const load = async () => {
     try {
@@ -35,9 +34,6 @@ export default function Users() {
         page,
         limit: 5,
         search,
-        // sortBy,
-        // order,
-        //  sortBy: sortBy || "name",
         sort_by: sortField || "name",
         order: order || "ASC",
       });
@@ -46,8 +42,6 @@ export default function Users() {
       setTotalPages(res?.data?.totalPages || 1);
     } catch (err) {
       console.error(err);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -74,184 +68,215 @@ export default function Users() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Delete this user?")) return;
+  const openDeleteModal = (id: string) => {
+    setSelectedUserId(id);
+    setShowDeleteModal(true);
+  };
+
+  const handleDelete = async () => {
+    if (!selectedUserId) return;
 
     try {
-      await deleteUser(id);
-      toast.success("User deleted");
+      setDeleting(true);
+      await deleteUser(selectedUserId);
+
+      toast.success("User delete successfully");
+      setShowDeleteModal(false);
+      setSelectedUserId(null);
       load();
     } catch {
       toast.error("Delete failed");
+      setShowDeleteModal(false);
+    } finally {
+      setDeleting(false);
     }
   };
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">Users</h1>
-        {loading && (
-          <span className="text-sm text-gray-500 animate-pulse">
-            Updating...
-          </span>
-        )}
-      </div>
+    <div className="relative min-h-screen p-6 bg-linear-to-br from-blue-200 via-purple-200 to-pink-200">
+      <div
+        className={`${showDeleteModal ? "blur-sm pointer-events-none" : ""}`}
+      >
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-3xl font-bold text-gray-800">Users</h1>
 
-      <input
-        type="text"
-        placeholder="Search users..."
-        value={searchInput}
-        onChange={(e) => setSearchInput(e.target.value)}
-        className="border p-2 mb-4 w-full max-w-sm rounded focus:outline-none focus:ring-2 focus:ring-black"
-      />
+          {loading && (
+            <span className="text-sm text-gray-700 animate-pulse">
+              Updating...
+            </span>
+          )}
+        </div>
 
-      {/* <div className="flex gap-3 mb-4">
-        <select
-          value={order}
-          onChange={(e) => updateUrl({ order: e.target.value, page: 1 })}
-          className="border p-2 rounded"
-        >
-          <option value="ASC">ASC</option>
-          <option value="DESC">DESC</option>
-        </select>
-      </div> */}
+        <div className="bg-white/30 backdrop-blur-xl border border-white/40 p-4 rounded-2xl shadow-md mb-6 flex flex-wrap gap-4 items-center">
+          <input
+            type="text"
+            placeholder="Search users..."
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            className="p-3 rounded-xl bg-white/60 border border-white/40 focus:ring-2 focus:ring-blue-500 outline-none w-full max-w-sm"
+          />
 
-      <div className="flex gap-3 mb-4">
-        {/* <select
-    value={sortBy || "name"}
-    onChange={(e) =>
-      updateUrl({ sortBy: e.target.value, page: 1 })
-    }
-    className="border p-2 rounded"
-  >
-    <option value="name">Name</option>
-    <option value="email">Email</option>
-    <option value="created_at">Created</option>
-  </select> */}
+          <div className="flex gap-3">
+            <select
+              value={sortField || "name"}
+              onChange={(e) => updateUrl({ sort_by: e.target.value, page: 1 })}
+              className="p-3 rounded-xl bg-white/60 border border-white/40"
+            >
+              <option value="name">Name</option>
+              <option value="email">Email</option>
+              <option value="created_at">Created</option>
+            </select>
 
-        <select
-          value={sortField || "name"}
-          onChange={(e) => updateUrl({ sort_by: e.target.value, page: 1 })}
-          className="border p-2 rounded"
-        >
-          <option value="name">Name</option>
-          <option value="email">Email</option>
-          <option value="created_at">Created</option>
-        </select>
-
-        <select
-          value={order}
-          onChange={(e) => updateUrl({ order: e.target.value, page: 1 })}
-          className="border p-2 rounded"
-        >
-          <option value="ASC">ASC</option>
-          <option value="DESC">DESC</option>
-        </select>
-      </div>
-
-      <div className="overflow-x-auto relative min-h-40">
-        {loading && users.length === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="text-gray-500 animate-pulse">Loading...</div>
+            <select
+              value={order}
+              onChange={(e) => updateUrl({ order: e.target.value, page: 1 })}
+              className="p-3 rounded-xl bg-white/60 border border-white/40"
+            >
+              <option value="ASC">ASC</option>
+              <option value="DESC">DESC</option>
+            </select>
           </div>
-        )}
+        </div>
 
-        <table className="w-full bg-white shadow rounded-lg">
-          <thead className="bg-gray-100 text-left text-sm">
-            <tr>
-              <th className="p-3">Name</th>
-              <th className="p-3">Email</th>
-              <th className="p-3">Role</th>
-              <th className="p-3">Status</th>
-              <th className="p-3">Actions</th>
-            </tr>
-          </thead>
+        <div className="overflow-x-auto rounded-2xl border border-white/40 backdrop-blur-xl bg-white/30 shadow-md relative min-h-40">
+          {loading && users.length === 0 && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="text-gray-700 animate-pulse">Loading...</div>
+            </div>
+          )}
 
-          <tbody>
-            {users.length > 0
-              ? users.map((u: any) => (
-                  <tr key={u.id} className="border-t hover:bg-gray-50">
-                    <td className="p-3 font-medium">
-                      <Link
-                        href={`/admin/users/${u.id}`}
-                        className="text-blue-600 hover:underline"
+          <table className="w-full text-sm">
+            <thead className="bg-white/40 text-left">
+              <tr>
+                <th className="p-4">Name</th>
+                <th className="p-4">Email</th>
+                <th className="p-4">Role</th>
+                <th className="p-4">Status</th>
+                <th className="p-4">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {users.length > 0
+                ? users.map((u) => (
+                    <tr
+                      key={u.id}
+                      className="border-t border-white/30 hover:bg-white/40 transition"
+                    >
+                      <td className="p-4 font-semibold text-gray-800">
+                        <Link
+                          href={`/admin/users/${u.id}`}
+                          className="text-blue-600 hover:underline"
+                        >
+                          {u.name}
+                        </Link>
+                      </td>
+
+                      <td className="p-4 text-gray-700">{u.email}</td>
+
+                      <td className="p-4 capitalize">{u.role}</td>
+
+                      <td className="p-4">
+                        <span
+                          className={`px-3 py-1 rounded-full text-xs font-medium ${
+                            u.status === "active"
+                              ? "bg-green-100 text-green-700"
+                              : "bg-red-100 text-red-600"
+                          }`}
+                        >
+                          {u.status}
+                        </span>
+                      </td>
+
+                      <td className="p-4 flex gap-2 flex-wrap">
+                        <button
+                          onClick={() => handleStatusToggle(u.id)}
+                          className="px-3 py-1 rounded-lg text-white text-sm bg-yellow-500/80 hover:bg-yellow-600"
+                        >
+                          Toggle
+                        </button>
+
+                        <button
+                          onClick={() => openDeleteModal(u.id)}
+                          className="px-3 py-1 rounded-lg text-white text-sm bg-red-500/80 hover:bg-red-600"
+                        >
+                          Delete
+                        </button>
+
+                        <Link
+                          href={`/admin/users/edit/${u.id}`}
+                          className="px-3 py-1 rounded-lg text-white text-sm bg-blue-500/80 hover:bg-blue-600"
+                        >
+                          Edit
+                        </Link>
+                      </td>
+                    </tr>
+                  ))
+                : !loading && (
+                    <tr>
+                      <td
+                        colSpan={5}
+                        className="p-10 text-center text-gray-600"
                       >
-                        {u.name}
-                      </Link>
-                    </td>
+                        No users found
+                      </td>
+                    </tr>
+                  )}
+            </tbody>
+          </table>
+        </div>
 
-                    <td className="p-3">{u.email}</td>
+        <div className="flex gap-3 mt-6 items-center justify-end">
+          <button
+            disabled={page === 1}
+            onClick={() => updateUrl({ page: page - 1 })}
+            className="px-4 py-2 rounded-xl bg-white/60 border border-white/40 backdrop-blur-md hover:bg-white/80 disabled:opacity-50"
+          >
+            Prev
+          </button>
 
-                    <td className="p-3 capitalize">{u.role}</td>
+          <span className="text-sm font-semibold text-gray-800">
+            Page {page} / {totalPages}
+          </span>
 
-                    <td className="p-3">
-                      <span
-                        className={`px-2 py-1 rounded text-xs ${
-                          u.status === "active"
-                            ? "bg-green-100 text-green-700"
-                            : "bg-red-100 text-red-600"
-                        }`}
-                      >
-                        {u.status}
-                      </span>
-                    </td>
-
-                    <td className="p-3 flex gap-2">
-                      <button
-                        onClick={() => handleStatusToggle(u.id)}
-                        className="bg-yellow-500 text-white px-2 py-1 rounded text-sm hover:bg-yellow-600"
-                      >
-                        Toggle
-                      </button>
-
-                      <button
-                        onClick={() => handleDelete(u.id)}
-                        className="bg-red-500 text-white px-2 py-1 rounded text-sm hover:bg-red-600"
-                      >
-                        Delete
-                      </button>
-
-                      <Link
-                        href={`/admin/users/edit/${u.id}`}
-                        className="bg-blue-500 text-white px-2 py-1 rounded text-sm hover:bg-blue-600"
-                      >
-                        Edit
-                      </Link>
-                    </td>
-                  </tr>
-                ))
-              : !loading && (
-                  <tr>
-                    <td colSpan={5} className="p-10 text-center text-gray-500">
-                      No users found
-                    </td>
-                  </tr>
-                )}
-          </tbody>
-        </table>
+          <button
+            disabled={page === totalPages}
+            onClick={() => updateUrl({ page: page + 1 })}
+            className="px-4 py-2 rounded-xl bg-white/60 border border-white/40 backdrop-blur-md hover:bg-white/80 disabled:opacity-50"
+          >
+            Next
+          </button>
+        </div>
       </div>
 
-      <div className="flex gap-3 mt-6 items-center justify-end">
-        <button
-          disabled={page === 1}
-          onClick={() => updateUrl({ page: page - 1 })}
-          className="px-3 py-1 bg-gray-200 rounded disabled:opacity-50"
-        >
-          Prev
-        </button>
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl p-6 w-[90%] max-w-md shadow-xl">
+            <h2 className="text-lg font-semibold mb-2">Delete User?</h2>
 
-        <span className="text-sm">
-          Page {page} / {totalPages}
-        </span>
+            <p className="text-sm text-gray-600 mb-6">
+              Are you sure you want to delete this user?
+            </p>
 
-        <button
-          disabled={page === totalPages}
-          onClick={() => updateUrl({ page: page + 1 })}
-          className="px-3 py-1 bg-gray-200 rounded disabled:opacity-50"
-        >
-          Next
-        </button>
-      </div>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setShowDeleteModal(false)}
+                className="px-4 py-2 rounded-lg bg-gray-200"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={handleDelete}
+                disabled={deleting}
+                className="px-4 py-2 rounded-lg text-white bg-red-500 disabled:opacity-50"
+              >
+                {deleting ? "Deleting..." : "Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -12,3 +12,5 @@ export const getMyIssues = () => API.get("/issues/user-see-issue-book-record");
 export const getAllIssues = (params: any) =>
 API.get("/issues", { params });
 
+export const deleteIssue = (id: string) => 
+  API.delete(`/issues/${id}`);

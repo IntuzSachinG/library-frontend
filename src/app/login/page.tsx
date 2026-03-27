@@ -17,42 +17,43 @@ export default function Login() {
   const { setUser } = useAuth();
 
   return (
-    <div className="flex items-center justify-center min-h-[90vh] bg-gray-100">
-      <div className="bg-white shadow-xl rounded-2xl p-8 w-full max-w-md">
-        <h2 className="text-2xl font-semibold text-center mb-6">
+    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-blue-200 via-purple-200 to-pink-200 p-6">
+      <div className="w-full max-w-md p-8 rounded-3xl bg-white/30 backdrop-blur-xl border border-white/40 shadow-2xl">
+        <h2 className="text-3xl font-bold text-center text-gray-800 mb-6">
           Welcome Back
         </h2>
 
         <Formik
           initialValues={{ email: "", password: "" }}
           validationSchema={LoginSchema}
-          onSubmit={async (values, { setSubmitting }) => {
+          onSubmit={async (values) => {
             try {
               const res = await loginUser(values);
-
               const user = res.data.data[0];
 
               setUser(user);
-
-              toast.success("Login successfully")
+              toast.success("Login successfully");
 
               router.push(
                 user.role === "admin" ? "/admin/dashboard" : "/user/dashboard",
               );
             } catch (err: any) {
-              // alert(err.response?.data?.message || "Login failed");
-               const message = err.response?.data?.message || "Login failed";
-               toast.error(message);
-            } finally {
-              setSubmitting(false);
-            }
+              const message = err.response?.data?.message || "Login failed";
+              toast.error(message);
+            } 
           }}
         >
           {({ isSubmitting }) => (
-            <Form className="space-y-4">
+            <Form className="space-y-5">
               <div>
-                <label className="text-sm font-medium">Email</label>
-                <Field name="email" type="email" className="input mt-1" />
+                <label className="text-sm font-semibold text-gray-800">
+                  Email
+                </label>
+                <Field
+                  name="email"
+                  type="email"
+                  className="w-full mt-2 p-3 rounded-xl bg-white/60 border border-white/40 backdrop-blur-md focus:ring-2 focus:ring-blue-500 outline-none"
+                />
                 <ErrorMessage
                   name="email"
                   component="p"
@@ -61,8 +62,14 @@ export default function Login() {
               </div>
 
               <div>
-                <label className="text-sm font-medium">Password</label>
-                <Field name="password" type="password" className="input mt-1" />
+                <label className="text-sm font-semibold text-gray-800">
+                  Password
+                </label>
+                <Field
+                  name="password"
+                  type="password"
+                  className="w-full mt-2 p-3 rounded-xl bg-white/60 border border-white/40 backdrop-blur-md focus:ring-2 focus:ring-blue-500 outline-none"
+                />
                 <ErrorMessage
                   name="password"
                   component="p"
@@ -73,7 +80,12 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-black text-white py-2 rounded-lg"
+                className={`w-full py-3 rounded-xl text-white font-semibold transition
+                  ${
+                    isSubmitting
+                      ? "bg-gray-400 cursor-not-allowed"
+                      : "bg-black/80 hover:bg-black"
+                  }`}
               >
                 {isSubmitting ? "Logging in..." : "Login"}
               </button>
@@ -84,5 +96,3 @@ export default function Login() {
     </div>
   );
 }
-
-
