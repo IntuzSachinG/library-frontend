@@ -42,6 +42,8 @@ export default function Users() {
       setTotalPages(res?.data?.totalPages || 1);
     } catch (err) {
       console.error(err);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -76,16 +78,27 @@ export default function Users() {
   const handleDelete = async () => {
     if (!selectedUserId) return;
 
+    const oldUsers = users;
+
+    const updatedUsers = users.filter((u) => u.id !== selectedUserId);
+    setUsers(updatedUsers);
+
     try {
       setDeleting(true);
       await deleteUser(selectedUserId);
 
       toast.success("User delete successfully");
+      if (updatedUsers.length === 0 && page > 1) {
+        updateUrl({ page: page - 1 });
+      } else {
+        load();
+      }
       setShowDeleteModal(false);
       setSelectedUserId(null);
-      load();
+      // load();
     } catch {
       toast.error("Delete failed");
+      setUsers(oldUsers);
       setShowDeleteModal(false);
     } finally {
       setDeleting(false);

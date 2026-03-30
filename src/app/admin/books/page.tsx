@@ -51,13 +51,22 @@ export default function AdminBooks() {
   }, [page, search, sortField, order]);
 
   const handleDelete = async (id: string) => {
+    const oldBooks = books;
+    const updatedBooks = books.filter((b) => b.id !== id);
+    setBooks(updatedBooks);
     try {
       await deleteBook(id);
       toast.success("Book Delete Successfully");
-      fetchBooks();
+      // fetchBooks();
+      if (updatedBooks.length === 0 && page > 1) {
+        updateUrl({ page: page - 1 });
+      } else {
+        fetchBooks();
+      }
     } catch (err: any) {
       const message = err.response?.data?.message || "Delete failed";
       toast.error(message);
+      setBooks(oldBooks);
     }
   };
 
@@ -120,7 +129,13 @@ export default function AdminBooks() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {books.length > 0
           ? books.map((b: Book) => (
-              <BookCard key={b.id} book={b} isAdmin onDelete={handleDelete} />
+              <BookCard
+                key={b.id}
+                book={b}
+                isAdmin
+                onDelete={handleDelete}
+                refresh={fetchBooks}
+              />
             ))
           : !loading && (
               <p className="col-span-full text-center text-gray-600">

@@ -71,7 +71,23 @@ export default function IssuesPage() {
       toast.success("Issue history deleted successfully");
       // setDeleteId(null);
       setDeleting(null);
-      load();
+      const res = await getAllIssues({
+        page,
+        limit: 5,
+        search,
+        sort_by: sortField || "created_at",
+        order: order || "ASC",
+      });
+
+      const newTotalPages = res.data.totalPages || 1;
+
+      if (page > newTotalPages) {
+        updateUrl({ page: newTotalPages });
+      } else {
+        load();
+      }
+
+      // load();
     } catch {
       toast.error("Delete failed");
     }

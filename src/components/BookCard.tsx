@@ -4,13 +4,17 @@ import { useAuth } from "@/contexts/AuthContext";
 import { getBooks } from "@/services/bookService";
 import { issueBook } from "@/services/issueService";
 
-
 import Link from "next/link";
 
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
-export default function BookCard({ book, isAdmin = false, onDelete,refresh }: any) {
+export default function BookCard({
+  book,
+  isAdmin = false,
+  onDelete,
+  refresh,
+}: any) {
   const { user } = useAuth();
 
   const [loading, setLoading] = useState(false);
@@ -28,7 +32,9 @@ export default function BookCard({ book, isAdmin = false, onDelete,refresh }: an
     } catch (err: any) {
       const message = err.response?.data?.message;
       toast.error(message);
-    } 
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleDeleteConfirm = () => {

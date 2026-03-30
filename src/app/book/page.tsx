@@ -37,6 +37,8 @@ export default function AllBooksPage() {
       setTotalPages(res.data.totalPages);
     } catch (err) {
       console.error(err);
+    } finally {
+      setLoading(false);
     }
   };
 
